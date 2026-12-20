@@ -44,7 +44,7 @@ background-image:radial-gradient(2px 2px at 10% 20%,#fff9 50%,transparent 51%),r
 <header class="hero">
  <div class="wrap">
   <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="12" width="56" height="38" rx="6" fill="#fff"/><rect x="9" y="17" width="46" height="28" rx="3" fill="#c8102e"/><path d="M32 22v18M24 27l16 8M40 27l-16 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M22 58l10-8 10 8" stroke="#f2c14e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Jólabíó fjölskyldunnar</h1>
-  <p class="lead">Hvert okkar velur eina mynd og eitt kvöld um hátíðarnar. Svo horfum við saman, með popp og teppi.</p>
+  <p class="lead">Hvert okkar velur eina mynd, jólamynd eða bara hvaða mynd sem er, og eitt kvöld um hátíðarnar. Svo horfum við saman, með popp og teppi.</p>
   <div class="status" id="status">Hleð…</div>
   <div class="fam" id="fam"></div>
  </div>
@@ -108,8 +108,9 @@ background-image:radial-gradient(2px 2px at 10% 20%,#fff9 50%,transparent 51%),r
 
  <section class="step">
   <h3><b>2</b>Veldu mynd</h3>
+  <p class="sub">Hún þarf ekki að vera jólamynd. Leitaðu á listanum eða skrifaðu hvaða mynd sem er hér fyrir neðan.</p>
   <div class="tools">
-   <input class="search" id="q" type="search" placeholder="Leita, t.d. Aleinn heima, Klaus, Elf…" autocomplete="off">
+   <input class="search" id="q" type="search" placeholder="Leita, t.d. Aleinn heima, Coco, Hringadróttinssaga…" autocomplete="off">
   </div>
   <div class="who" id="cats"></div>
   <div class="films" id="films"></div>
@@ -184,23 +185,30 @@ const PL={
  apple:{n:"Apple TV+",c:"#333333"},hbo:{n:"HBO Max",c:"#5a2bd1"},siminn:{n:"Sjónvarp Símans",c:"#0a7d5a"},
  stod2:{n:"Stöð 2+",c:"#1b4fa0"},ruv:{n:"RÚV",c:"#2a6f8f"},leiga:{n:"Leiga (Apple, Google o.fl.)",c:"#8a5a12"},
  heima:{n:"Eigum hana heima",c:"#6b4a8a"},veit:{n:"Veit ekki enn",c:"#5d6b66"}};
-const CATS=[["all","Allar"],["fam","Fjölskyldan"],["teikn","Teiknimyndir"],["fullo","Fyrir fullorðna"],["klass","Klassík"]];
+const CATS=[["all","Allar"],["jol","Jólamyndir"],["onnur","Aðrar myndir"],["fam","Fjölskyldan"],["teikn","Teiknimyndir"],["fullo","Fyrir fullorðna"],["klass","Klassík"]];
 // [titill, íslenskt heiti, ár, flokkar, líklegast hvar]
 const F=[
-["Home Alone","Aleinn heima",1990,"fam klass","disney"],["Home Alone 2","Aleinn heima 2",1992,"fam klass","disney"],
-["Klaus","",2019,"fam teikn","netflix"],["The Christmas Chronicles","",2018,"fam","netflix"],["The Christmas Chronicles 2","",2020,"fam","netflix"],
-["The Muppet Christmas Carol","Jólaævintýri prúðuleikaranna",1992,"fam klass","disney"],["The Santa Clause","Jólasveinninn",1994,"fam klass","disney"],
-["The Nightmare Before Christmas","",1993,"teikn klass","disney"],["Frozen","Frosinn",2013,"fam teikn","disney"],["Noelle","",2019,"fam","disney"],
-["A Christmas Carol","",2009,"fam teikn","disney"],["Miracle on 34th Street","",1994,"fam klass","disney"],["Home Sweet Home Alone","",2021,"fam","disney"],
-["Die Hard","",1988,"fullo klass","disney"],["The Family Stone","",2005,"fullo","disney"],["Happiest Season","",2020,"fullo","disney"],
-["Jingle Jangle","",2020,"fam","netflix"],["A Boy Called Christmas","",2021,"fam","netflix"],["That Christmas","",2024,"fam teikn","netflix"],
-["Carry-On","",2024,"fullo","netflix"],["Love Hard","",2021,"fullo","netflix"],["Single All the Way","",2021,"fullo","netflix"],["The Princess Switch","",2018,"fullo","netflix"],
-["Red One","",2024,"fam","prime"],["Spirited","",2022,"fam","apple"],
-["Elf","",2003,"fam klass","leiga"],["The Polar Express","Pólarhraðlestin",2004,"fam teikn","leiga"],["The Grinch","Trölli sem stal jólunum",2018,"fam teikn","leiga"],
-["How the Grinch Stole Christmas","Trölli sem stal jólunum",2000,"fam klass","leiga"],["Arthur Christmas","",2011,"fam teikn","leiga"],
-["Love Actually","",2003,"fullo klass","leiga"],["The Holiday","",2006,"fullo","leiga"],["National Lampoon's Christmas Vacation","",1989,"fullo klass","leiga"],
-["It's a Wonderful Life","",1946,"klass","leiga"],["Paddington 2","",2017,"fam","leiga"],["The Holdovers","",2023,"fullo","leiga"],
-["Last Christmas","",2019,"fullo","leiga"],["Gremlins","",1984,"klass","leiga"],["Harry Potter and the Philosopher's Stone","Harry Potter og viskusteinninn",2001,"fam","leiga"]
+["Home Alone","Aleinn heima",1990,"fam klass jol","disney"],["Home Alone 2","Aleinn heima 2",1992,"fam klass jol","disney"],
+["Klaus","",2019,"fam teikn jol","netflix"],["The Christmas Chronicles","",2018,"fam jol","netflix"],["The Christmas Chronicles 2","",2020,"fam jol","netflix"],
+["The Muppet Christmas Carol","Jólaævintýri prúðuleikaranna",1992,"fam klass jol","disney"],["The Santa Clause","Jólasveinninn",1994,"fam klass jol","disney"],
+["The Nightmare Before Christmas","",1993,"teikn klass jol","disney"],["Frozen","Frosinn",2013,"fam teikn jol","disney"],["Noelle","",2019,"fam jol","disney"],
+["A Christmas Carol","",2009,"fam teikn jol","disney"],["Miracle on 34th Street","",1994,"fam klass jol","disney"],["Home Sweet Home Alone","",2021,"fam jol","disney"],
+["Die Hard","",1988,"fullo klass jol","disney"],["The Family Stone","",2005,"fullo jol","disney"],["Happiest Season","",2020,"fullo jol","disney"],
+["Jingle Jangle","",2020,"fam jol","netflix"],["A Boy Called Christmas","",2021,"fam jol","netflix"],["That Christmas","",2024,"fam teikn jol","netflix"],
+["Carry-On","",2024,"fullo jol","netflix"],["Love Hard","",2021,"fullo jol","netflix"],["Single All the Way","",2021,"fullo jol","netflix"],["The Princess Switch","",2018,"fullo jol","netflix"],
+["Red One","",2024,"fam jol","prime"],["Spirited","",2022,"fam jol","apple"],
+["Elf","",2003,"fam klass jol","leiga"],["The Polar Express","Pólarhraðlestin",2004,"fam teikn jol","leiga"],["The Grinch","Trölli sem stal jólunum",2018,"fam teikn jol","leiga"],
+["How the Grinch Stole Christmas","Trölli sem stal jólunum",2000,"fam klass jol","leiga"],["Arthur Christmas","",2011,"fam teikn jol","leiga"],
+["Love Actually","",2003,"fullo klass jol","leiga"],["The Holiday","",2006,"fullo jol","leiga"],["National Lampoon's Christmas Vacation","",1989,"fullo klass jol","leiga"],
+["It's a Wonderful Life","",1946,"klass jol","leiga"],["Paddington 2","",2017,"fam onnur","leiga"],["The Holdovers","",2023,"fullo jol","leiga"],
+["Last Christmas","",2019,"fullo jol","leiga"],["Gremlins","",1984,"klass jol","leiga"],["Harry Potter and the Philosopher's Stone","Harry Potter og viskusteinninn",2001,"fam onnur","leiga"],
+["Coco","",2017,"fam teikn onnur","disney"],["Encanto","",2021,"fam teikn onnur","disney"],["Inside Out 2","Inni í mér 2",2024,"fam teikn onnur","disney"],
+["Moana 2","Vaiana 2",2024,"fam teikn onnur","disney"],["Toy Story","Leikfangasaga",1995,"fam teikn klass onnur","disney"],["The Incredibles","Hin ótrúlegu",2004,"fam teikn onnur","disney"],
+["Star Wars: A New Hope","Stjörnustríð",1977,"klass onnur","disney"],["Avatar","",2009,"onnur","disney"],
+["KPop Demon Hunters","",2025,"fam teikn onnur","netflix"],["The Mitchells vs. the Machines","",2021,"fam teikn onnur","netflix"],["Enola Holmes","",2020,"fam onnur","netflix"],["Glass Onion","",2022,"fullo onnur","netflix"],
+["The Lord of the Rings: The Fellowship of the Ring","Hringadróttinssaga: Föruneyti hringsins",2001,"klass onnur","leiga"],["Back to the Future","Aftur til framtíðar",1985,"fam klass onnur","leiga"],
+["Mamma Mia!","",2008,"fullo onnur","leiga"],["Top Gun: Maverick","",2022,"fullo onnur","leiga"],["Wicked","",2024,"fam onnur","leiga"],["Wonka","",2023,"fam onnur","leiga"],
+["Dune: Part Two","",2024,"fullo onnur","leiga"],["Spider-Man: Across the Spider-Verse","",2023,"fam teikn onnur","leiga"],["Rams","Hrútar",2015,"fullo onnur","leiga"]
 ].map(([t,is,y,c,p])=>({t,is,y,c,p}));
 const HOL={"2026-12-23":"Þorláksmessa","2026-12-24":"Aðfangadagur","2026-12-25":"Jóladagur","2026-12-26":"Annar í jólum","2026-12-31":"Gamlárskvöld","2027-01-01":"Nýársdagur","2027-01-06":"Þrettándinn"};
 const WD=["sun","mán","þri","mið","fim","fös","lau"],WDL=["sunnudagur","mánudagur","þriðjudagur","miðvikudagur","fimmtudagur","föstudagur","laugardagur"];
