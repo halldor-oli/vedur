@@ -350,7 +350,7 @@ function renderFam(){
 }
 function renderWho(){$("who").innerHTML=PEOPLE.map(p=>`<button class="chip" data-who="${p.id}" aria-pressed="${st.me===p.id}">${p.n}</button>`).join("")}
 function renderFilms(){
- const q=$("q").value.trim().toLowerCase();
+ const q=$("q").value.trim();
  const nz=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9þæðö]+/g," ").trim();const qq=nz(q);
  const list=F.filter(f=>(st.cat==="all"||f.c.split(" ").includes(st.cat))&&(!qq||qq.split(" ").every(w=>nz(f.t+" "+f.is).includes(w))));
  const exact=list.some(f=>nz(f.t)===qq||nz(f.is)===qq);
