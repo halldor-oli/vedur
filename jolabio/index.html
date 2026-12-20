@@ -57,6 +57,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 background:repeating-linear-gradient(90deg,#5c0914 0 18px,#8d1424 34px,#a51a2c 44px,#7a0d1c 58px,#4a0610 76px),#7a0d1c;box-shadow:inset 0 -60px 80px #0008;transition:transform 1.6s cubic-bezier(.7,0,.2,1)}
 .curtain.l{left:0;transform:translateX(-100%)}.curtain.r{right:0;transform:translateX(100%)}
 .curtain.shut{transform:none}
+.curtain.off{display:none}
 .curtain::after{content:"";position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(#2a0308,transparent)}
 </style>
 <div id="intro" role="dialog" aria-label="Stikla">
@@ -65,7 +66,7 @@ background:repeating-linear-gradient(90deg,#5c0914 0 18px,#8d1424 34px,#a51a2c 4
   <small>SÝNING HEFST BRÁÐUM</small>
   <h2>Jólabíó<br>fjölskyldunnar</h2>
   <button class="play" id="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>Spila stikluna</button>
-  <small>MEÐ HLJÓÐI · 15 SEK</small>
+  <small>MEÐ HLJÓÐI · UM 20 SEK</small>
  </div>
  <div class="leader" id="leader">
   <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -144,8 +145,9 @@ background:conic-gradient(from 168deg at 50% 0,transparent 0deg,#fff6d81a 8deg,#
 .chip[aria-pressed=true]{background:var(--gold);color:#2a1500;border-color:var(--gold);box-shadow:0 0 20px #f5c45155}
 .search{flex:1 1 280px;min-height:52px;border:2px solid #f5c45155;border-radius:12px;padding:12px 16px;background:#140a0c;font-size:16px;color:var(--txt)}
 .search::placeholder{color:#8f7d64}
-.reel{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,22vw,190px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 6px 22px;margin-top:10px;
+.reel{scrollbar-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,22vw,190px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 6px 22px;margin-top:10px;
 background:linear-gradient(#000 0 0) top/100% 14px no-repeat,linear-gradient(#000 0 0) bottom/100% 14px no-repeat;position:relative}
+.reel::-webkit-scrollbar{display:none}
 .reelwrap{position:relative;margin-top:16px;background:#000;border-radius:6px;padding:0 4px}
 .reelwrap::before,.reelwrap::after{content:"";position:absolute;left:0;right:0;height:14px;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 50%,#2b2b2b 0 3px,transparent 4px) 0 0/18px 14px repeat-x}
 .reelwrap::before{top:0}.reelwrap::after{bottom:0}
@@ -397,7 +399,8 @@ function dec(t){try{t=t.replace(/-/g,"+").replace(/_/g,"/");const b=atob(t);retu
 function merge(o){if(!o||typeof o!=="object")return;for(const p of PEOPLE){const x=o[p.id];if(x&&typeof x==="object"&&typeof x.at==="number"&&(!picks[p.id]||x.at>picks[p.id].at))picks[p.id]=x}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}const h=Object.keys(picks).length?"#v="+enc(picks):"";try{history.replaceState(null,"",location.pathname+location.search+h)}catch(e){}}
 function shareUrl(){return location.origin+location.pathname+(Object.keys(picks).length?"#v="+enc(picks):"")}
-function load(){try{merge(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}const m=location.hash.match(/v=([\w-]+)/);if(m)merge(dec(m[1]));persist();renderAll()}
+function restore(){const p=st.me&&live(st.me);if(!p)return;const f=F.find(x=>x.t===p.orig);st.film=f?f.t:null;st.own=f?"":p.title;st.ownWhere=f?"veit":p.where;st.date=p.date;st.time=p.time;$("ownTitle").value=st.own;$("ownWhere").value=st.ownWhere;$("time").value=st.time}
+function load(){try{merge(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}const m=location.hash.match(/v=([\w-]+)/);if(m)merge(dec(m[1]));persist();restore();renderAll()}
 async function share(){
  const url=shareUrl(),me=PEOPLE.find(p=>p.id===st.me),mine=st.me&&live(st.me);
  const text=mine?`🎬 ${me.n} tók frá sæti fyrir „${mine.title}“ í jólabíóinu. Taktu frá þitt sæti hér:`:"🎬 Taktu frá þitt sæti í jólabíóinu okkar:";
@@ -411,7 +414,7 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b)return;
  if(b.dataset.share){share();return}
  if(b.dataset.who){st.me=b.dataset.who;try{localStorage.setItem("jolabio-me",st.me)}catch(e){}
-  const p=live(st.me);if(p){const f=F.find(x=>x.t===p.orig);st.film=f?f.t:null;st.own=f?"":p.title;st.ownWhere=f?"veit":p.where;st.date=p.date;st.time=p.time;$("ownTitle").value=st.own;$("ownWhere").value=st.ownWhere;$("time").value=st.time}
+  if(live(st.me))restore();else{st.film=null;st.own="";st.date=null;$("ownTitle").value=""}
   renderAll();if(b.classList.contains("tk"))$("pick").scrollIntoView();return}
  if(b.dataset.cat){st.cat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFilms();$("films").scrollLeft=0;return}
  if(b.dataset.t){const sl=$("films").scrollLeft;st.film=st.film===b.dataset.t?null:b.dataset.t;st.own="";$("ownTitle").value="";renderFilms();$("films").scrollLeft=sl;renderWhere();renderSave();if(st.film)tick();return}
@@ -482,7 +485,7 @@ function play(){
  if(running)return;running=true;ac();
  timers.forEach(clearTimeout);timers=[];
  intro.classList.remove("gone");intro.classList.add("playing");$("startBox").style.display="none";
- cl.classList.add("shut");cr.classList.add("shut");document.body.style.overflow="hidden";
+ cl.classList.remove("off");cr.classList.remove("off");cl.classList.add("shut");cr.classList.add("shut");document.body.style.overflow="hidden";
  projector(true);
  // niðurtalning
  const lead=$("leader");lead.style.display="grid";
@@ -501,7 +504,7 @@ function finish(){
  timers.forEach(clearTimeout);timers=[];running=false;projector(false);
  intro.classList.add("gone");intro.classList.remove("playing");$("cards").innerHTML="";$("leader").style.display="none";$("startBox").style.display="";
  document.body.style.overflow="";window.scrollTo(0,0);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.classList.remove("shut");cr.classList.remove("shut");if(AC)chime()}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.classList.remove("shut");cr.classList.remove("shut");if(AC)chime();setTimeout(()=>{cl.classList.add("off");cr.classList.add("off")},1800)}));
  try{sessionStorage.setItem("jolabio-seen","1")}catch(e){}
 }
 $("play").onclick=play;
@@ -511,7 +514,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!intro.classList.contains("g
 
 load();
 let seen=false;try{seen=sessionStorage.getItem("jolabio-seen")==="1"}catch(e){}
-if(reduce||seen){intro.classList.add("gone");cl.classList.remove("shut");cr.classList.remove("shut")}
+if(reduce||seen){intro.classList.add("gone");cl.classList.remove("shut");cr.classList.remove("shut");setTimeout(()=>{cl.classList.add("off");cr.classList.add("off")},1800)}
 }
 </script>
 </body>
