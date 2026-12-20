@@ -316,7 +316,8 @@ const F=[
 ["KPop Demon Hunters","",2025,"fam teikn onnur","netflix"],["The Mitchells vs. the Machines","",2021,"fam teikn onnur","netflix"],["Enola Holmes","",2020,"fam onnur","netflix"],["Glass Onion","",2022,"fullo onnur","netflix"],
 ["The Lord of the Rings: The Fellowship of the Ring","Hringadróttinssaga: Föruneyti hringsins",2001,"klass onnur","leiga"],["Back to the Future","Aftur til framtíðar",1985,"fam klass onnur","leiga"],
 ["Mamma Mia!","",2008,"fullo onnur","leiga"],["Top Gun: Maverick","",2022,"fullo onnur","leiga"],["Wicked","",2024,"fam onnur","leiga"],["Wonka","",2023,"fam onnur","leiga"],
-["Dune: Part Two","",2024,"fullo onnur","leiga"],["Spider-Man: Across the Spider-Verse","",2023,"fam teikn onnur","leiga"],["Rams","Hrútar",2015,"fullo onnur","leiga"]
+["Dune: Part Two","",2024,"fullo onnur","leiga"],["Spider-Man: Across the Spider-Verse","",2023,"fam teikn onnur","leiga"],["Rams","Hrútar",2015,"fullo onnur","leiga"],
+["Practical Magic 2","",2026,"fullo onnur","hbo"],["Practical Magic","",1998,"fullo klass onnur","hbo"]
 ].map(([t,is,y,c,p])=>({t,is,y,c,p}));
 const HOL={"2026-12-23":"Þorláksmessa","2026-12-24":"Aðfangadagur","2026-12-25":"Jóladagur","2026-12-26":"Annar í jólum","2026-12-31":"Gamlárskvöld","2027-01-01":"Nýársdagur","2027-01-06":"Þrettándinn"};
 const WD=["sun","mán","þri","mið","fim","fös","lau"],WDL=["sunnudagur","mánudagur","þriðjudagur","miðvikudagur","fimmtudagur","föstudagur","laugardagur"];
@@ -350,9 +351,11 @@ function renderFam(){
 function renderWho(){$("who").innerHTML=PEOPLE.map(p=>`<button class="chip" data-who="${p.id}" aria-pressed="${st.me===p.id}">${p.n}</button>`).join("")}
 function renderFilms(){
  const q=$("q").value.trim().toLowerCase();
- const list=F.filter(f=>(st.cat==="all"||f.c.split(" ").includes(st.cat))&&(!q||(f.t+" "+f.is).toLowerCase().includes(q)));
- $("films").innerHTML=list.length?list.map(f=>`<button class="film" data-t="${esc(f.t)}" aria-pressed="${st.film===f.t}"><div class="poster" style="background:${posterBg(f)}"><span class="pl">${esc(PL[f.p].n.split(" (")[0])}</span><div><div class="yr">${f.y}</div><h4>${esc(f.is||f.t)}</h4>${f.is?`<div class="orig">${esc(f.t)}</div>`:""}</div></div><span class="ok">VALIN</span></button>`).join("")
-  :`<p class="note" style="padding:20px">Engin mynd fannst. Skrifaðu nafnið hér fyrir neðan.</p>`;
+ const nz=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9þæðö]+/g," ").trim();const qq=nz(q);
+ const list=F.filter(f=>(st.cat==="all"||f.c.split(" ").includes(st.cat))&&(!qq||qq.split(" ").every(w=>nz(f.t+" "+f.is).includes(w))));
+ const exact=list.some(f=>nz(f.t)===qq||nz(f.is)===qq);
+ const add=q&&!exact?`<button class="film" data-own="${esc(q)}"><div class="poster" style="background:linear-gradient(170deg,#3a0a12,#0b0607);border:2px dashed #f5c45188"><span class="pl">Þín mynd</span><div><div class="yr">+ BÆTA VIÐ</div><h4>${esc(q)}</h4><div class="orig">Ýttu til að velja þessa mynd</div></div></div></button>`:"";
+ $("films").innerHTML=add+list.map(f=>`<button class="film" data-t="${esc(f.t)}" aria-pressed="${st.film===f.t}"><div class="poster" style="background:${posterBg(f)}"><span class="pl">${esc(PL[f.p].n.split(" (")[0])}</span><div><div class="yr">${f.y}</div><h4>${esc(f.is||f.t)}</h4>${f.is?`<div class="orig">${esc(f.t)}</div>`:""}</div></div><span class="ok">VALIN</span></button>`).join("");
 }
 function current(){if(st.own.trim())return{title:st.own.trim(),where:st.ownWhere};const f=F.find(x=>x.t===st.film);return f?{title:f.is?f.is+" ("+f.t+")":f.t,where:f.p,orig:f.t}:null}
 function renderWhere(){
@@ -417,6 +420,7 @@ document.addEventListener("click",ev=>{
   if(live(st.me))restore();else{st.film=null;st.own="";st.date=null;$("ownTitle").value=""}
   renderAll();if(b.classList.contains("tk"))$("pick").scrollIntoView();return}
  if(b.dataset.cat){st.cat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFilms();$("films").scrollLeft=0;return}
+ if(b.dataset.own){st.film=null;st.own=b.dataset.own;$("ownTitle").value=st.own;$("ownWhere").focus();renderFilms();renderWhere();renderSave();tick();$("ownWhere").scrollIntoView({behavior:"smooth",block:"center"});return}
  if(b.dataset.t){const sl=$("films").scrollLeft;st.film=st.film===b.dataset.t?null:b.dataset.t;st.own="";$("ownTitle").value="";renderFilms();$("films").scrollLeft=sl;renderWhere();renderSave();if(st.film)tick();return}
  if(b.dataset.day){st.date=b.dataset.day;renderDays();renderSave();tick();return}
  if(b.dataset.ics){const e=sorted()[+b.dataset.ics];if(e)saveIcs([e],"jolabio-"+e.date+".ics");return}
